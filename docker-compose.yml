@@ -1,0 +1,68 @@
+version: '3.9'
+
+services:
+
+  wordpress:
+    image: wordpress:latest
+    container_name: wordpress_practica
+    restart: always
+
+    ports:
+      - "8085:80"
+
+    environment:
+      WORDPRESS_DB_HOST: mysql_practica
+      WORDPRESS_DB_USER: wordpress_user
+      WORDPRESS_DB_PASSWORD: wordpress_pass
+      WORDPRESS_DB_NAME: wordpress_db
+
+    volumes:
+      - wordpress_data:/var/www/html
+
+    networks:
+      - wordpress_network
+
+    depends_on:
+      - mysql
+
+  mysql:
+    image: mysql:5.7
+    container_name: mysql_practica
+    restart: always
+
+    environment:
+      MYSQL_DATABASE: wordpress_db
+      MYSQL_USER: wordpress_user
+      MYSQL_PASSWORD: wordpress_pass
+      MYSQL_ROOT_PASSWORD: root_pass
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    networks:
+      - wordpress_network
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: phpmyadmin_practica
+    restart: always
+
+    ports:
+      - "8086:80"
+
+    environment:
+      PMA_HOST: mysql_practica
+      MYSQL_ROOT_PASSWORD: root_pass
+
+    networks:
+      - wordpress_network
+
+    depends_on:
+      - mysql
+
+volumes:
+  wordpress_data:
+  mysql_data:
+
+networks:
+  wordpress_network:
